@@ -1,0 +1,29 @@
+{
+  "model_name": "Random Forest Classifier (scikit-learn)",
+  "dataset_size": 2000,
+  "train_size": 1600,
+  "test_size": 400,
+  "missed_class_rate": 55.4,
+  "random_forest": {
+    "accuracy": 80.2,
+    "precision": 78.4,
+    "recall": 88.7,
+    "f1_score": 83.2,
+    "roc_auc": 85.7
+  },
+  "logistic_regression_baseline": {
+    "accuracy": 81.0,
+    "f1_score": 83.5,
+    "roc_auc": 86.1
+  },
+  "feature_importances": {
+    "Past 7-Day Adherence Rate": 25.7,
+    "Daily Medication Count (Polypharmacy)": 20.8,
+    "Patient Age": 12.0,
+    "Smart Reminder Active": 11.0,
+    "Reported Side Effects": 9.5,
+    "Doses per Day": 8.8,
+    "Scheduled Time of Day": 7.3,
+    "Caregiver Support": 4.9
+  }
+}
