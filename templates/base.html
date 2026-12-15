@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediTrack AI — Smart Medication Adherence Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">M+</div>
+      <div>
+        <div class="brand-title">MediTrack AI</div>
+        <div class="brand-sub">Smart Health Assistant</div>
+      </div>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+      Dashboard &amp; Schedule
+    </a>
+    <a href="{{ url_for('predictor') }}" class="nav-link {% if active_page == 'predictor' %}active{% endif %}">
+      AI Risk Predictor
+    </a>
+    <a href="{{ url_for('assistant') }}" class="nav-link {% if active_page == 'assistant' %}active{% endif %}">
+      AI Insights &amp; Interactions
+    </a>
+    <a href="{{ url_for('medications') }}" class="nav-link {% if active_page == 'medications' %}active{% endif %}">
+      Medications &amp; Vitals
+    </a>
+
+    <div class="sdg-badge">
+      <strong>UN SDG 3 Aligned</strong>
+      Good Health &amp; Well-Being<br>
+      Targeting chronic-disease medication adherence via ML risk prediction.
+    </div>
+  </aside>
+
+  <main class="main">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

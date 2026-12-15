@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>AI Health Insights &amp; Drug Interaction Checker</h1>
+    <p>TF-IDF NLP medication coach and pairwise clinical drug-drug interaction screening</p>
+  </div>
+  <div class="model-pill">NLP Engine: TF-IDF Cosine Similarity</div>
+</div>
+
+<div class="two-col-even">
+  <div class="card">
+    <div class="card-title"><span>Drug-Drug Interaction Checker</span></div>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">Select two or more medications (including OTC painkillers) to screen for clinical interactions:</p>
+    <form method="POST" action="{{ url_for('assistant') }}">
+      <input type="hidden" name="action" value="check_interactions">
+      <div class="drug-chip-grid">
+        {% for drug in supported_drugs %}
+        <label class="drug-chip {% if drug in selected_drugs %}selected{% endif %}">
+          <input type="checkbox" name="drugs" value="{{ drug }}" {% if drug in selected_drugs %}checked{% endif %}>
+          {{ drug }}
+        </label>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:9px;">Screen Selected Medications</button>
+    </form>
+
+    <div style="margin-top:16px;">
+      <h4 style="margin:0 0 8px; font-size:13.5px;">Screening Results ({{ selected_drugs | join(', ') }})</h4>
+      {% if interaction_results %}
+        {% for item in interaction_results %}
+        <div class="alert-box {% if item.severity == 'Major' %}alert-major{% elif item.severity == 'Moderate' %}alert-moderate{% else %}alert-minor{% endif %}">
+          <strong>{{ item.severity }} Interaction &mdash; {{ item.pair }}</strong><br>
+          {{ item.summary }}<br>
+          <em>Recommended Action:</em> {{ item.action }}
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="alert-box alert-minor">
+          <strong>No known major interactions found</strong> among the selected medications. Always verify new prescriptions with your pharmacist.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>AI Medication Adherence Coach</span></div>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">Ask a question about missed doses, food timing, side effects, blood pressure/sugar tracking, or refills:</p>
+    <form method="POST" action="{{ url_for('assistant') }}">
+      <input type="hidden" name="action" value="ask_ai">
+      <div class="form-group">
+        <label for="query">Your Health Question</label>
+        <input type="text" id="query" name="query" class="form-control" value="{{ user_query }}" placeholder="e.g., I missed my afternoon Metformin dose, what should I do?">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:9px;">Ask MediTrack AI</button>
+    </form>
+
+    {% if ai_reply %}
+    <div style="margin-top:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:13.5px;">AI Response</strong>
+        <span class="badge risk-low">Intent: {{ ai_reply.intent }} ({{ ai_reply.confidence }}% match)</span>
+      </div>
+      <div class="alert-box alert-info" style="font-size:13.5px; line-height:1.6;">
+        {{ ai_reply.answer }}
+      </div>
+      <p style="font-size:11.5px; color:var(--muted); margin-top:8px;">
+        <strong>Disclaimer:</strong> {{ ai_reply.disclaimer }}
+      </p>
+    </div>
+    {% endif %}
+
+    <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted);">
+      <strong>Active Regimen Context:</strong> {{ active_med_names | join(', ') }}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Medications &amp; Health Vitals</h1>
+    <p>Manage active prescriptions, refill stock counts, and track blood pressure &amp; fasting glucose trends</p>
+  </div>
+</div>
+
+<div class="two-col-even">
+  <div class="card">
+    <div class="card-title"><span>Add New Medication</span></div>
+    <form method="POST" action="{{ url_for('medications') }}">
+      <input type="hidden" name="form_type" value="add_med">
+      <div class="two-col-even" style="gap:10px;">
+        <div class="form-group">
+          <label>Medication Name</label>
+          <input type="text" name="name" class="form-control" placeholder="e.g., Losartan" required>
+        </div>
+        <div class="form-group">
+          <label>Dosage</label>
+          <input type="text" name="dosage" class="form-control" placeholder="e.g., 50 mg" required>
+        </div>
+      </div>
+      <div class="two-col-even" style="gap:10px;">
+        <div class="form-group">
+          <label>Condition</label>
+          <input type="text" name="condition_name" class="form-control" placeholder="e.g., Hypertension">
+        </div>
+        <div class="form-group">
+          <label>Time Slot</label>
+          <select name="schedule_slot" class="form-control">
+            <option>Morning</option>
+            <option>Afternoon</option>
+            <option>Evening</option>
+            <option>Night</option>
+          </select>
+        </div>
+      </div>
+      <div class="two-col-even" style="gap:10px;">
+        <div class="form-group">
+          <label>Time</label>
+          <input type="text" name="schedule_time" class="form-control" value="08:00 AM">
+        </div>
+        <div class="form-group">
+          <label>Pills Remaining</label>
+          <input type="number" name="pills_remaining" class="form-control" value="30" min="1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Food / Timing Instructions</label>
+        <input type="text" name="food_note" class="form-control" value="Take with water after meal">
+      </div>
+      <div class="checkbox-row">
+        <label class="checkbox-item"><input type="checkbox" name="reminder_enabled" checked> Enable Smart Reminder</label>
+        <label class="checkbox-item"><input type="checkbox" name="side_effects"> Reported Side Effects</label>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Save Medication</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>Log Health Vitals</span></div>
+    <form method="POST" action="{{ url_for('medications') }}">
+      <input type="hidden" name="form_type" value="add_vital">
+      <div class="two-col-even" style="gap:10px;">
+        <div class="form-group">
+          <label>Systolic BP (mmHg)</label>
+          <input type="number" name="systolic_bp" class="form-control" value="124" required>
+        </div>
+        <div class="form-group">
+          <label>Diastolic BP (mmHg)</label>
+          <input type="number" name="diastolic_bp" class="form-control" value="78" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Fasting Blood Glucose (mg/dL)</label>
+        <input type="number" name="fasting_glucose" class="form-control" value="116" required>
+      </div>
+      <div class="form-group">
+        <label>Clinical / Symptom Note</label>
+        <input type="text" name="note" class="form-control" placeholder="e.g., Measured before breakfast">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Record Vitals</button>
+    </form>
+
+    <h4 style="margin:18px 0 8px; font-size:14px;">Recent Vitals History</h4>
+    <table>
+      <thead>
+        <tr><th>Date</th><th>BP (mmHg)</th><th>Glucose</th><th>Note</th></tr>
+      </thead>
+      <tbody>
+        {% for v in vitals %}
+        <tr>
+          <td>{{ v.recorded_date }}</td>
+          <td><strong>{{ v.systolic_bp }}/{{ v.diastolic_bp }}</strong></td>
+          <td>{{ v.fasting_glucose }} mg/dL</td>
+          <td>{{ v.note }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title"><span>Active Prescriptions Inventory</span></div>
+  <table>
+    <thead>
+      <tr><th>Medication</th><th>Condition</th><th>Schedule</th><th>Instructions</th><th>Stock</th><th>Reminder</th></tr>
+    </thead>
+    <tbody>
+      {% for m in meds %}
+      <tr>
+        <td><strong>{{ m.name }} {{ m.dosage }}</strong></td>
+        <td>{{ m.condition_name }}</td>
+        <td>{{ m.schedule_slot }} ({{ m.schedule_time }})</td>
+        <td>{{ m.food_note }}</td>
+        <td><span class="badge {% if m.pills_remaining <= 7 %}risk-high{% else %}risk-low{% endif %}">{{ m.pills_remaining }} pills</span></td>
+        <td>{% if m.reminder_enabled %}Active{% else %}Paused{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
