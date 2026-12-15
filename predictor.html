@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>AI Medication Miss-Risk Predictor</h1>
+    <p>Predict upcoming dose non-adherence risk and generate an adaptive reminder strategy using scikit-learn</p>
+  </div>
+  <div class="model-pill">Random Forest &bull; N={{ metrics.dataset_size }} Clinical Events</div>
+</div>
+
+<div class="two-col-even">
+  <div class="card">
+    <div class="card-title"><span>Patient &amp; Regimen Parameters</span></div>
+    <form method="POST" action="{{ url_for('predictor') }}">
+      <div class="two-col-even" style="gap:12px;">
+        <div class="form-group">
+          <label for="age">Patient Age (Years)</label>
+          <input type="number" id="age" name="age" min="18" max="95" class="form-control" value="{{ form_data.age }}" required>
+        </div>
+        <div class="form-group">
+          <label for="num_daily_meds">Daily Medications Count</label>
+          <input type="number" id="num_daily_meds" name="num_daily_meds" min="1" max="12" class="form-control" value="{{ form_data.num_daily_meds }}" required>
+        </div>
+      </div>
+
+      <div class="two-col-even" style="gap:12px;">
+        <div class="form-group">
+          <label for="doses_per_day">Doses per Day</label>
+          <input type="number" id="doses_per_day" name="doses_per_day" min="1" max="6" class="form-control" value="{{ form_data.doses_per_day }}" required>
+        </div>
+        <div class="form-group">
+          <label for="time_of_day">Scheduled Time Slot</label>
+          <select id="time_of_day" name="time_of_day" class="form-control">
+            <option value="morning" {% if form_data.time_of_day == 'morning' %}selected{% endif %}>Morning (06:00 - 11:00)</option>
+            <option value="afternoon" {% if form_data.time_of_day == 'afternoon' %}selected{% endif %}>Afternoon (12:00 - 16:00)</option>
+            <option value="evening" {% if form_data.time_of_day == 'evening' %}selected{% endif %}>Evening (17:00 - 20:00)</option>
+            <option value="night" {% if form_data.time_of_day == 'night' %}selected{% endif %}>Night (21:00 - 23:59)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="past_7d_adherence">Past 7-Day Adherence Rate: <strong>{{ form_data.past_7d_adherence }}%</strong></label>
+        <input type="range" id="past_7d_adherence" name="past_7d_adherence" min="10" max="100" value="{{ form_data.past_7d_adherence }}" style="width:100%;">
+      </div>
+
+      <div class="checkbox-row">
+        <label class="checkbox-item">
+          <input type="checkbox" name="side_effects_reported" {% if form_data.side_effects_reported %}checked{% endif %}>
+          Side Effects Reported
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="reminder_enabled" {% if form_data.reminder_enabled %}checked{% endif %}>
+          Smart Reminder Active
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="caregiver_support" {% if form_data.caregiver_support %}checked{% endif %}>
+          Caregiver Support
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:10px; font-size:14px;">Run AI Risk Prediction</button>
+    </form>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-title">
+        <span>ML Prediction Output</span>
+        <span class="badge {{ prediction.badge_class }}">{{ prediction.risk_level }} Risk</span>
+      </div>
+      <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:14px;">
+        <div style="font-size:38px; font-weight:800; color:{% if prediction.risk_level == 'High' %}#dc2626{% elif prediction.risk_level == 'Moderate' %}#d97706{% else %}#0f766e{% endif %};">
+          {{ prediction.miss_probability }}%
+        </div>
+        <div style="font-size:13px; color:var(--muted);">
+          Predicted probability of missing the upcoming dose<br>
+          (Expected adherence probability: <strong>{{ prediction.adherence_probability }}%</strong>)
+        </div>
+      </div>
+
+      <h4 style="margin:12px 0 6px; font-size:13.5px;">Key Risk Drivers Identified</h4>
+      <ul style="margin:0 0 14px; padding-left:18px; font-size:13px; color:var(--muted); line-height:1.5;">
+        {% for d in prediction.drivers %}
+        <li>{{ d }}</li>
+        {% endfor %}
+      </ul>
+
+      <h4 style="margin:12px 0 6px; font-size:13.5px;">Recommended Smart Reminder Plan</h4>
+      <ul style="margin:0; padding-left:18px; font-size:13px; color:var(--text); line-height:1.5;">
+        {% for s in prediction.strategy %}
+        <li>{{ s }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Model Feature Importances (scikit-learn)</span></div>
+      {% for feat, val in metrics.feature_importances.items() %}
+      <div class="bar-row">
+        <div class="bar-label">
+          <span>{{ feat }}</span>
+          <strong>{{ val }}%</strong>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: {{ [val * 2.2, 100] | min }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
